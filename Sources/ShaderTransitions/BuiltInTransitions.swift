@@ -85,7 +85,7 @@ extension Transition where Self == ShaderTransition {
     ///   - angle: The way from the first slat to the last. Zero goes to the right, 90 degrees goes down.
     public nonisolated static func blinds(count: Int = 7, angle: Angle = .zero) -> ShaderTransition {
         ShaderTransition(reach: .wholeView) { progress in
-            effect("st_blinds", progress, .float(max(count, 1)), direction(angle))
+            effect("st_blinds", progress, .float(Double(max(count, 1))), direction(angle))
         }
     }
 
