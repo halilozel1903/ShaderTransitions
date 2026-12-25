@@ -30,7 +30,7 @@ struct CardsScreen: View {
                 .onTapGesture(perform: next)
                 .gesture(pull)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityAction(perform: next)
+                .accessibilityAction { next() }
 
                 VStack(spacing: 4) {
                     Text(pulled < 0.5 ? card.place : card.next.place)
