@@ -114,7 +114,8 @@ static float reach(float4 bounds, float2 center) {
     half4 blue = layer.sample(position + float2(shift - split, 0.0));
     half4 color = half4(red.r, green.g, blue.b, max(green.a, max(red.a, blue.a)));
     color.rgb *= half(1.0 - 0.18 * unrest * step(0.5, fract(position.y / 3.0)));
-    float gone = smoothstep(0.35, 1.0, progress) * 1.02;
+    // About a third of the bands are gone halfway, so that the next view already shows.
+    float gone = smoothstep(0.25, 0.95, progress) * 1.02;
     return color * half(step(gone, hash(float2(row + 71.0, 5.0)) + 0.0001));
 }
 
