@@ -15,8 +15,17 @@ let builtIn: [(name: String, transition: ShaderTransition)] = [
     ("wave", .wave()),
 ]
 
-@Suite("Built-in transitions")
+@Suite("Built-in transitions", .serialized)
 struct ShaderTransitionTests {
+    /// A picture stays empty when its shader takes too long to compile, which happens on a busy machine. So all of them are
+    /// compiled first.
+    init() async throws {
+        guard #available(iOS 18, macOS 15, *) else { return }
+        for (_, transition) in builtIn {
+            try await transition.shader(0.5).compile(as: .layerEffect)
+        }
+    }
+
     /// Fails when a shader is missing from the library or takes other arguments than it is given.
     @available(iOS 18, macOS 15, *)
     @Test("The shader compiles with its arguments", arguments: builtIn.map(\.name))
@@ -71,6 +80,8 @@ struct ShaderTransitionTests {
     /// Draws a view and returns its pixels as RGBA.
     @MainActor
     private func pixels(of view: some View) throws -> [UInt8] {
+        // The first picture prepares the shader, and may come out empty on a slow machine.
+        _ = ImageRenderer(content: view).cgImage
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1
         let image = try #require(renderer.cgImage)
